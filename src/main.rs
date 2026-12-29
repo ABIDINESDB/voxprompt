@@ -5,6 +5,7 @@ mod fonts;
 mod script;
 mod storage;
 mod theme;
+mod ui_kit;
 mod voice;
 mod win_native;
 
@@ -42,6 +43,9 @@ fn main() -> eframe::Result<()> {
                         "editor" => StartupMode::Editor,
                         "compact" => StartupMode::Compact,
                         "settings" => StartupMode::Settings,
+                        "settings-voice" => StartupMode::SettingsVoice,
+                        "settings-theme" => StartupMode::SettingsTheme,
+                        "light" => StartupMode::Light,
                         "mirror" => StartupMode::Mirror,
                         "obs-check" => StartupMode::ObsCheck,
                         _ => StartupMode::Normal,

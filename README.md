@@ -10,13 +10,17 @@ Léger, rapide, 100 % local (zéro cloud, zéro abonnement) et compatible Window
 
 ![VoxPrompt en mode Prompteur](assets/prompter.png)
 
-| Mode Éditeur & Bibliothèque | Réglages Studio & VAD Micro |
+| Mode Éditeur & Bibliothèque | Réglages Studio (Onglets) |
 | :---: | :---: |
 | ![Éditeur](assets/editor.png) | ![Réglages](assets/settings.png) |
 
-| Overlay Compact (sous webcam) | Mode Miroir (vitre prompteur) |
+| Thème Papier Clair (WCAG AA) | Overlay Compact (sous webcam) |
 | :---: | :---: |
-| ![Overlay compact](assets/compact.png) | ![Miroir](assets/mirror.png) |
+| ![Papier Clair](assets/light.png) | ![Overlay compact](assets/compact.png) |
+
+| Mode Miroir (vitre prompteur) |
+| :---: |
+| ![Miroir](assets/mirror.png) |
 
 ---
 
@@ -31,7 +35,8 @@ Conçu après analyse des meilleurs systèmes de prompteur du marché (*PromptSm
 - **Overlay compact flottant & transparent** : mode minimal sans bordure, toujours au premier plan, déplaçable à la souris pour être placé juste sous la webcam.
 - **Mode miroir horizontal & vertical** : prêt pour les rigs physiques à vitre semi-réfléchissante.
 - **Éditeur intégré & bibliothèque multi-scripts** : sauvegarde automatique JSON dans `%APPDATA%\VoxPrompt\`, import/export `.md` et `.txt`, estimation de durée en direct, comptage exact des mots parlés (hors titres et repères).
-- **5 thèmes pensés pour éviter la fatigue oculaire** : *Obsidian Studio*, *OLED Noir Pur*, *Papier Doux*, *Ambre Nuit*, *Contraste Max*.
+- **5 thèmes anti-reflet (sombre & clair)** avec cartes d'aperçu visuel : *Graphite*, *Papier Clair*, *OLED Mat*, *Sépia*, *Ambre Nuit*.
+- **Interface épurée anti-slop** : palette neutre `#0E0E10` + accent focal unique Studio Crimson `#E5484D`, icônes vectorielles dessinées à la main (`egui::Painter`), interrupteurs tactiles `36×20 px`, sélecteurs segmentés à rayons concentriques, sliders fins monospace (`Consolas`) et *keycaps* clavier.
 
 ---
 
@@ -134,8 +139,9 @@ src/
 ├── voice.rs        Détection d'activité vocale (VAD) + capture micro cpal
 ├── win_native.rs   API Win32 SetWindowDisplayAffinity (masquage OBS/Zoom)
 ├── storage.rs      Persistance JSON des scripts et préférences (%APPDATA%)
-├── theme.rs        5 palettes studio calibrées anti-reflet
-└── fonts.rs        Chargement propre des polices système (Segoe UI / Arial)
+├── theme.rs        5 palettes anti-slop calibrées (Graphite, Papier Clair, OLED, Sépia, Ambre)
+├── ui_kit.rs       Composants tactiles (icônes vectorielles, switches, segments, sliders, keycaps)
+└── fonts.rs        Chargement propre des polices système (Segoe UI + Consolas)
 ```
 
 ---

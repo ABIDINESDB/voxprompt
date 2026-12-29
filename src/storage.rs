@@ -67,7 +67,7 @@ impl Default for AppSettings {
             mic_threshold_db: -38.0,
             mic_hold_ms: 320,
             selected_mic: None,
-            theme: ThemeId::ObsidianStudio,
+            theme: ThemeId::StudioZinc,
             text_align: TextAlignMode::Left,
             auto_save: true,
         }
