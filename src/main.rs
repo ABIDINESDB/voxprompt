@@ -67,11 +67,14 @@ fn main() -> eframe::Result<()> {
         _ => [1180.0, 740.0],
     };
 
+    let icon = build_app_icon();
+
     let viewport = egui::ViewportBuilder::default()
         .with_title("VoxPrompt — Prompteur YouTube & Voix Off")
         .with_inner_size(initial_size)
         .with_min_inner_size([480.0, 180.0])
         .with_transparent(true)
+        .with_icon(std::sync::Arc::new(icon))
         .with_decorations(!matches!(startup_mode, StartupMode::Compact));
 
     let options = eframe::NativeOptions {
@@ -136,4 +139,106 @@ fn run_smoke_test() {
     println!("Micros détectés  : {} -> {:?}", mics.len(), mics);
     println!("Config JSON      : {cfg_path}");
     println!("STATUT           : OK");
+}
+
+/// Renders the matching anti-slop 64x64 RGBA window/taskbar icon natively (zero image dep).
+fn build_app_icon() -> egui::IconData {
+    let size = 64u32;
+    let mut rgba = vec![0u8; (size * size * 4) as usize];
+
+    let in_rounded_rect = |x: f32, y: f32, x0: f32, y0: f32, w: f32, h: f32, r: f32| -> bool {
+        let cx = x.clamp(x0 + r, x0 + w - r);
+        let cy = y.clamp(y0 + r, y0 + h - r);
+        let dx = x - cx;
+        let dy = y - cy;
+        dx * dx + dy * dy <= r * r
+    };
+
+    let rounded_rect_dist = |x: f32, y: f32, x0: f32, y0: f32, w: f32, h: f32, r: f32| -> f32 {
+        let qx = (x - (x0 + w * 0.5)).abs() - (w * 0.5 - r);
+        let qy = (y - (y0 + h * 0.5)).abs() - (h * 0.5 - r);
+        let outside = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
+        outside + qx.max(qy).min(0.0) - r
+    };
+
+    for py in 0..size {
+        for px in 0..size {
+            let x = px as f32 + 0.5;
+            let y = py as f32 + 0.5;
+
+            let d_outer = rounded_rect_dist(x, y, 3.0, 3.0, 58.0, 58.0, 13.5);
+            if d_outer > 0.7 {
+                continue;
+            }
+            let alpha = (0.7 - d_outer).clamp(0.0, 1.0);
+
+            // Subtle matte graphite vertical gradient (#1D1D22 -> #0E0E10)
+            let t = ((y - 3.0) / 58.0).clamp(0.0, 1.0);
+            let mut r = 29.0 + (14.0 - 29.0) * t;
+            let mut g = 29.0 + (14.0 - 29.0) * t;
+            let mut b = 34.0 + (16.0 - 34.0) * t;
+
+            // Crisp rim highlight
+            if d_outer > -1.3 {
+                r = 62.0;
+                g = 62.0;
+                b = 72.0;
+            }
+
+            // Focus band pill
+            let d_band = rounded_rect_dist(x, y, 9.0, 24.5, 46.0, 14.0, 3.5);
+            if d_band <= 0.0 {
+                r = 38.0;
+                g = 38.0;
+                b = 46.0;
+                if d_band > -0.9 {
+                    r = 95.0;
+                    g = 95.0;
+                    b = 108.0;
+                }
+            }
+
+            // Studio Crimson play chevron
+            let in_tri = x >= 13.5
+                && x <= 20.5
+                && (y - 31.5).abs() <= ((20.5 - x) / 7.0) * 4.2;
+            if in_tri {
+                r = 229.0;
+                g = 72.0;
+                b = 77.0;
+            }
+
+            // Bright active spoken line
+            if in_rounded_rect(x, y, 23.0, 29.5, 27.5, 4.0, 2.0) {
+                r = 244.0;
+                g = 244.0;
+                b = 245.0;
+            }
+
+            // Top & bottom muted lines
+            if in_rounded_rect(x, y, 14.5, 16.0, 26.0, 3.2, 1.6)
+                || in_rounded_rect(x, y, 14.5, 43.0, 35.0, 3.2, 1.6)
+            {
+                r = 92.0;
+                g = 92.0;
+                b = 102.0;
+            } else if in_rounded_rect(x, y, 14.5, 49.0, 22.0, 2.8, 1.4) {
+                r = 63.0;
+                g = 63.0;
+                b = 72.0;
+            }
+
+            let idx = ((py * size + px) * 4) as usize;
+            rgba[idx] = r.round() as u8;
+            rgba[idx + 1] = g.round() as u8;
+            rgba[idx + 2] = b.round() as u8;
+            rgba[idx + 3] = (alpha * 255.0).round() as u8;
+        }
+    }
+
+    egui::IconData {
+        rgba,
+        width: size,
+        height: size,
+    }
 }
