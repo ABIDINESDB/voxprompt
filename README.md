@@ -4,6 +4,8 @@
 
 Léger, rapide, 100 % local (zéro cloud, zéro abonnement) et compatible Windows 10/11.
 
+> **Nouveau ?** Consultez le **[Guide d'utilisation personnel pas à pas (`GUIDE_UTILISATION.md`)](GUIDE_UTILISATION.md)** (réglages recommandés FR, calibration micro VAD, workflows OBS/FocalRec, mode miroir, dépannage).
+
 ---
 
 ## Aperçu
