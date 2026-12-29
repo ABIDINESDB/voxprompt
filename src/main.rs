@@ -146,19 +146,15 @@ fn build_app_icon() -> egui::IconData {
     let size = 64u32;
     let mut rgba = vec![0u8; (size * size * 4) as usize];
 
-    let in_rounded_rect = |x: f32, y: f32, x0: f32, y0: f32, w: f32, h: f32, r: f32| -> bool {
-        let cx = x.clamp(x0 + r, x0 + w - r);
-        let cy = y.clamp(y0 + r, y0 + h - r);
-        let dx = x - cx;
-        let dy = y - cy;
-        dx * dx + dy * dy <= r * r
-    };
-
     let rounded_rect_dist = |x: f32, y: f32, x0: f32, y0: f32, w: f32, h: f32, r: f32| -> f32 {
         let qx = (x - (x0 + w * 0.5)).abs() - (w * 0.5 - r);
         let qy = (y - (y0 + h * 0.5)).abs() - (h * 0.5 - r);
         let outside = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
         outside + qx.max(qy).min(0.0) - r
+    };
+
+    let in_rounded_rect = |x: f32, y: f32, x0: f32, y0: f32, w: f32, h: f32, r: f32| -> bool {
+        rounded_rect_dist(x, y, x0, y0, w, h, r) <= 0.0
     };
 
     for py in 0..size {
@@ -240,5 +236,18 @@ fn build_app_icon() -> egui::IconData {
         rgba,
         width: size,
         height: size,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn app_icon_builds_without_panic() {
+        let icon = build_app_icon();
+        assert_eq!(icon.width, 64);
+        assert_eq!(icon.height, 64);
+        assert_eq!(icon.rgba.len(), 64 * 64 * 4);
     }
 }
