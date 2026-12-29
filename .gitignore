@@ -1,0 +1,6 @@
+/target
+*.pdb
+*.log
+qa_output/
+.DS_Store
+Thumbs.db
